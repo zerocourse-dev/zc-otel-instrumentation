@@ -1,0 +1,9 @@
+# Prometheus alert rules for the checkout service.
+#
+# TODO: define two alerts over the span-derived RED metrics:
+#   1. p99 latency exceeding 500ms — use histogram_quantile(0.99, ...)
+#      over traces_span_metrics_duration_milliseconds_bucket.
+#   2. error rate exceeding 1% — the ratio of error calls
+#      (traces_span_metrics_calls_total with STATUS_CODE_ERROR) to total
+#      calls, thresholded at 0.01.
+groups: []

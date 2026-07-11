@@ -1,0 +1,7 @@
+/.bundle/
+/vendor/bundle
+Gemfile.lock
+test-results.json
+/tmp/
+/otel/out/
+*.gem

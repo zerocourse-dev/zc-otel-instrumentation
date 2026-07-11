@@ -1,0 +1,5 @@
+{
+  "title": "Checkout Service — RED",
+  "__comment": "TODO: build a Grafana dashboard with at least three panels — Rate, Errors, and Duration — each querying the span-derived RED metrics the collector exposes (metric names begin with traces_span_metrics). Replace this stub. Panel titles must clearly say Rate/Requests, Errors, and Duration/Latency.",
+  "panels": []
+}

@@ -1,0 +1,39 @@
+# OpenTelemetry Collector config used by the test harness.
+#
+# The app sends spans over OTLP. The spanmetrics connector derives RED
+# metrics (request count, error count, duration histogram) from those
+# spans — the same way a real RED dashboard is built — and both the raw
+# spans and the derived metrics are written to /out/telemetry.jsonl. The
+# specs read that file. You do not need to edit this file.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+connectors:
+  span_metrics:
+    histogram:
+      explicit:
+        buckets: [10ms, 50ms, 100ms, 250ms, 500ms, 1s]
+    dimensions:
+      - name: http.route
+    metrics_flush_interval: 200ms
+
+exporters:
+  file:
+    path: /out/telemetry.jsonl
+
+service:
+  telemetry:
+    logs:
+      level: warn
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [file, span_metrics]
+    metrics:
+      receivers: [span_metrics]
+      exporters: [file]

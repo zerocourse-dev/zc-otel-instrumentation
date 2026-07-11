@@ -1,0 +1,39 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - name: Start the OpenTelemetry Collector
+        run: |
+          mkdir -p otel/out
+          docker run -d --name otel-collector \
+            -p 4317:4317 -p 4318:4318 \
+            -v "$PWD/otel:/cfg:ro" \
+            -v "$PWD/otel/out:/out" \
+            otel/opentelemetry-collector-contrib:0.115.1 \
+            --config=/cfg/collector.yaml
+          # Wait for the OTLP HTTP receiver to accept connections.
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://localhost:4318/ 2>/dev/null || \
+               curl -s -o /dev/null -w '%{http_code}' http://localhost:4318/v1/traces | grep -qE '400|405|415'; then
+              echo "collector ready"; break
+            fi
+            sleep 1
+          done
+      - name: Run tests
+        run: bundle exec rspec --format progress --format json --out test-results.json
+      - name: Collector logs (on failure)
+        if: failure()
+        run: docker logs otel-collector || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results.json
