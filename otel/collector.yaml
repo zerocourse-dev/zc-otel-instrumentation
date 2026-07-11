@@ -14,7 +14,7 @@ receivers:
         endpoint: 0.0.0.0:4317
 
 connectors:
-  span_metrics:
+  spanmetrics:
     histogram:
       explicit:
         buckets: [10ms, 50ms, 100ms, 250ms, 500ms, 1s]
@@ -33,7 +33,7 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      exporters: [file, span_metrics]
+      exporters: [file, spanmetrics]
     metrics:
-      receivers: [span_metrics]
+      receivers: [spanmetrics]
       exporters: [file]
